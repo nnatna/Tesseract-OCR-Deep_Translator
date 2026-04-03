@@ -47,7 +47,7 @@ def save_text():
     if not content.strip():
         messagebox.showwarning("Save Warning", "The text area is empty. Nothing to save.")
         return
-
+ 
     file_path = filedialog.asksaveasfilename(
         defaultextension=".txt",
         filetypes=[("Text files", "*.txt")]
@@ -64,10 +64,40 @@ def copy_text():
     if content.strip():
         root.clipboard_clear()
         root.clipboard_append(content)
-        alert_copy.config(text="Copied to clipboard!", fg="green")
+        alert_copy.config(text="Copied extracted text to clipboard!", fg="green")
         root.after(2000, lambda: alert_copy.config(text=""))
     else:
         messagebox.showwarning("Copy Warning", "There is no text to copy.")
+
+
+def copy_translation_text():
+    content = translation_output.get(1.0, "end-1c")
+    if content.strip():
+        root.clipboard_clear()
+        root.clipboard_append(content)
+        alert_copy.config(text="Copied translation to clipboard!", fg="green")
+        root.after(2000, lambda: alert_copy.config(text=""))
+    else:
+        messagebox.showwarning("Copy Warning", "There is no translated text to copy.")
+
+
+def save_translation_text():
+    content = translation_output.get(1.0, "end-1c")
+    if not content.strip():
+        messagebox.showwarning("Save Warning", "The translation area is empty. Nothing to save.")
+        return
+
+    file_path = filedialog.asksaveasfilename(
+        defaultextension=".txt",
+        filetypes=[("Text files", "*.txt")]
+    )
+    if file_path:
+        try:
+            with open(file_path, "w", encoding="utf-8") as file:
+                file.write(content)
+            messagebox.showinfo("Success", "Translated text saved successfully!")
+        except Exception as e:
+            messagebox.showerror("Save Error", f"Could not save the translation: {e}")
 
 
 def translate_text(event=None):
@@ -75,7 +105,7 @@ def translate_text(event=None):
     source_text = text_output.get(1.0, "end-1c").strip()
     
     if not source_text:
-        if event is None: # Only show warning if triggered by the "Translate" button
+        if event is None:
             messagebox.showwarning("Translation Warning", "Please extract text from an image first.")
         return
     
@@ -86,8 +116,13 @@ def translate_text(event=None):
 
     lang_map = {"English": "en", "Khmer": "km", "Chinese": "zh-CN",
                  "French": "fr", "German": "de", "Spanish": "es",
-                "Japanese": "ja", "Korean": "ko", "Russian": "ru", "Arabic": "ar"}
+                 "Japanese": "ja", "Korean": "ko", "Russian": "ru", "Arabic": "ar"}
     target_code = lang_map.get(target_lang_name)
+
+    if not target_code:
+        if event is None:
+            messagebox.showwarning("Translation Warning", "Selected language is not supported.")
+        return
 
     try:
         translated = GoogleTranslator(source='auto', target=target_code).translate(source_text)
@@ -144,7 +179,7 @@ btn_clear = tk.Button(frame1, text="Clear",
                        )
 btn_clear.grid(row=0, column=3, padx=10, pady=10)
 
-#frame for image preview and text output
+#frame for output
 frame2 = tk.Frame(root,
                    bg="white",
                    height=300)
@@ -180,6 +215,15 @@ combo.bind("<<ComboboxSelected>>", translate_text)
 
 btn_translate = tk.Button(frame_translate, text="Translate", command=translate_text)
 btn_translate.grid(row=0, column=2, padx=10, pady=10)
+
+btn_save1 = tk.Button(frame_translate, text="Save Text", command=save_translation_text)
+btn_save1.grid(row=0, column=3, padx=10, pady=10)
+
+btn_copy1 = tk.Button(frame_translate, text="Copy Text", command=copy_translation_text)
+btn_copy1.grid(row=0, column=4, padx=10, pady=10)
+
+btn_clear1 = tk.Button(frame_translate, text="Clear Text", command=clear_text)
+btn_clear1.grid(row=0, column=5, padx=10, pady=10)
 
 tk.Label(frame3, text="Translation:").grid(row=1, column=0, padx=10, pady=10, sticky="w")
 
